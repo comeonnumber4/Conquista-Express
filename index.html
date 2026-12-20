@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Conquista Express 2.15.0</title><meta name="description" content="Conquista Express: estrategia por turnos simultáneos sobre un mapa hexagonal. Juega contra bots o con un amigo en línea."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230b1222%27/%3E%3Cpath d=%27M32 7l20 11.5v23L32 53 12 41.5v-23z%27 fill=%27%23e6c888%27/%3E%3Cpath d=%27M24 38l8-18 8 18-8-5z%27 fill=%27%230b1222%27/%3E%3C/svg%3E"><style>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Conquista Express 2.15.1</title><meta name="description" content="Conquista Express: estrategia por turnos simultáneos sobre un mapa hexagonal. Juega contra bots o con un amigo en línea."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230b1222%27/%3E%3Cpath d=%27M32 7l20 11.5v23L32 53 12 41.5v-23z%27 fill=%27%23e6c888%27/%3E%3Cpath d=%27M24 38l8-18 8 18-8-5z%27 fill=%27%230b1222%27/%3E%3C/svg%3E"><style>
 * {
   box-sizing: border-box;
 }
@@ -6733,14 +6733,18 @@ function intento(i){
  if(!explicit&&esMovil()&&overview74())return false;
  if(!permitido()||!Number.isInteger(i)||!cells[i]||selected==null||cells[selected]?.owner!==0||routing||bombardMode||corps14.picking||locked47(selected))return false;
  if(explicit&&i===st.target){confirmar();return true}
- if(i===selected){if(explicit)salir();return explicit}
+ // 2.15.1: una unidad que ya tiene orden sigue seleccionada al tocarla otra vez; si luego se toca otra casilla, su flecha cambia.
+ const mias=orders.filter(o=>o.p===0&&o.from===selected&&o.kind!=='strike'&&o.kind!=='board');
+ const yaMandada=!count(available(selected))&&mias.length>0;
+ if(i===selected){if(explicit){salir();return true}if(yaMandada){draw();return true}return false}
+ if(yaMandada&&!(cells[i].owner===0&&count(available(i)))){orders=orders.filter(o=>!mias.includes(o));choice='all'}
  if(!explicit&&(action(selected,i)||cells[i].owner===0&&count(available(i))))return false;
  const u=grupo();if(!count(u))return false;
  const plan=corps14.plan211(selected,i,u);
  if(plan.error&&!explicit&&!ruta(selected,i,u))return false;
  Object.assign(st,{on:true,from:selected,u,round,target:plan.error?null:i,route:plan.route||null,turns:plan.turns,hover:null});
  if(plan.error)aviso(plan.error);
- else aviso(coord51(i)+' · '+plan.turns+(plan.turns===1?' turno':' turnos')+ (plan.turns===1?' estimado':' estimados')+plan.note+'. Toca de nuevo o confirma.',true);
+ else{confirmar();return true}
  draw();return true
 }
 function lanzar(i,d,u){
@@ -6855,7 +6859,7 @@ ext.despues('update51',()=>{
  if(ref)ref.replaceWith(status,caja,bar);else ctx.append(status,caja,bar);
  for(const b of ctx.querySelectorAll('.deployed291')){const box=b.nextElementSibling;caja.prepend(b);bar.before(box)}
  if(!num)for(const b of ctx.querySelectorAll(':scope > button'))if(b.textContent==='Ruta')b.hidden=true;
- if(num){const help=document.createElement('p');help.className='ayuda215';help.textContent='👉 Toca una casilla del mapa para moverlas. Verás la flecha con los turnos; si está lejos, toca otra vez o «Confirmar».';bar.after(help)}
+ if(num){const help=document.createElement('p');help.className='ayuda215';help.textContent='👉 Toca una casilla del mapa y saldrán al momento, con la flecha y los turnos. Para cambiar el destino, toca otra vez la unidad y luego otra casilla.';bar.after(help)}
  });
 return {estado:st,intento,confirmar,salir,ruta,leer}
 })();
@@ -6880,7 +6884,7 @@ ext.despues('update51',()=>{
   if(selected!=null&&c.owner>0)h+=fila('👉','Para atacar: toca una casilla tuya con unidades y luego esta.')}
  else if(!own&&!vis)h+=fila('🌫️','Fuera de tu vista: no se ven las unidades.');
  else if(!own&&!count(c.units))h+=fila('·','Sin unidades');
- if(own&&!count(available(i))&&count(c.units))h+=fila('➡️','Todas sus unidades ya tienen órdenes este turno.');
+ if(own&&!count(available(i))&&count(c.units))h+=fila('➡️','Ya tienen orden. Toca otra casilla para cambiar su destino.');
  const box=document.createElement('div');box.className='info215';box.innerHTML=h;
  const head=ctx.firstElementChild;if(head)head.after(box);else ctx.prepend(box)
 });
