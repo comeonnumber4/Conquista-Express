@@ -1,0 +1,17 @@
+{
+  "name": "Conquista Express",
+  "short_name": "Conquista",
+  "description": "Estrategia por turnos en el planeta Véspera. Juega contra bots o con un amigo en línea.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#0b1222",
+  "theme_color": "#0b1222",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icono-512-recortable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
